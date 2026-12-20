@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="manifest" href="manifest.json">
+<title>경비 계산</title>
+<style>
+  :root { --bg:#f5f6f8; --panel:#fff; --text:#20242b; --muted:#737b87; --line:#e3e6eb; --accent:#252a32; --soft:#eef0f3; --danger:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif; }
+  main { width:min(760px,100%); margin:0 auto; padding:28px 18px 48px; }
+  h1 { font-size:27px; margin:0 0 6px; letter-spacing:-.04em; }
+  .subtitle { color:var(--muted); margin:0 0 24px; font-size:14px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:15px; }
+  h2 { font-size:17px; margin:0 0 16px; }
+  label { display:block; color:var(--muted); font-size:13px; margin-bottom:7px; }
+  input { width:100%; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--text); font:inherit; }
+  input:focus { outline:2px solid #c7cbd2; border-color:#a8adb6; }
+  .field { margin-bottom:14px; }
+  .field:last-child { margin-bottom:0; }
+  .row { display:flex; gap:10px; align-items:center; }
+  .expense-row { display:grid; grid-template-columns:1fr 150px 40px; gap:9px; margin-bottom:9px; }
+  button { border:0; border-radius:9px; padding:11px 14px; font:inherit; cursor:pointer; }
+  .primary { background:var(--accent); color:white; }
+  .secondary { background:var(--soft); color:var(--text); }
+  .remove { background:#f8e9e8; color:var(--danger); padding:8px; }
+  .add { margin-top:4px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { background:#f7f8fa; border-radius:12px; padding:15px; }
+  .stat .name { color:var(--muted); font-size:13px; margin-bottom:8px; }
+  .stat .value { font-size:22px; font-weight:700; letter-spacing:-.04em; overflow-wrap:anywhere; }
+  .stat.wide { grid-column:1/-1; }
+  .income-form { display:grid; grid-template-columns:1fr 150px auto; gap:9px; align-items:end; }
+  .income-list { margin-top:14px; border-top:1px solid var(--line); }
+  .income-item { display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .income-item span:first-child { color:var(--muted); }
+  .note { color:var(--muted); font-size:12px; margin-top:10px; }
+  .footer-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  @media(max-width:520px) {
+    main { padding:20px 12px 35px; }
+    section { padding:16px; }
+    .expense-row { grid-template-columns:1fr 105px 36px; gap:6px; }
+    .income-form { grid-template-columns:1fr 115px; }
+    .income-form button { grid-column:1/-1; }
+    .stat .value { font-size:19px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>경비 계산</h1>
+  <p class="subtitle">목표 금액과 보유 금액, 수입을 관리하세요.</p>
+
+  <section>
+    <h2>예정 지출 목록</h2>
+    <div id="expenses"></div>
+    <button class="secondary add" id="addExpense">+ 지출 항목 추가</button>
+    <p class="note">목록의 금액 합계가 목표 금액으로 자동 설정됩니다.</p>
+  </section>
+
+  <section>
+    <h2>현재 보유 금액</h2>
+    <div class="field">
+      <label for="balance">현재 가지고 있는 금액 (원)</label>
+      <input id="balance" type="number" min="0" step="1" placeholder="예: 500000">
+    </div>
+  </section>
+
+  <section>
+    <h2>수입 입력</h2>
+    <div class="income-form">
+      <div><label for="incomeMemo">수입 내용</label><input id="incomeMemo" placeholder="예: 오늘 일당"></div>
+      <div><label for="incomeAmount">수입 금액 (원)</label><input id="incomeAmount" type="number" min="1" step="1" placeholder="금액"></div>
+      <button class="primary" id="addIncome">수입 추가</button>
+    </div>
+    <div id="incomeList" class="income-list"></div>
+    <p class="note">수입을 추가하면 보유 금액에 합산됩니다. 수입 내역을 삭제하면 해당 금액도 보유 금액에서 차감됩니다.</p>
+  </section>
+
+  <section>
+    <h2>목표 날짜</h2>
+    <div class="field">
+      <label for="targetDate">목표 날짜 선택</label>
+      <input id="targetDate" type="date">
+    </div>
+  </section>
+
+  <section>
+    <h2>현재 계산</h2>
+    <div class="stats">
+      <div class="stat"><div class="name">목표 금액</div><div class="value" id="targetTotal">0원</div></div>
+      <div class="stat"><div class="name">현재 보유 금액</div><div class="value" id="currentTotal">0원</div></div>
+      <div class="stat"><div class="name">남은 목표 금액</div><div class="value" id="remaining">0원</div></div>
+      <div class="stat"><div class="name">남은 기간</div><div class="value" id="daysLeft">-일</div></div>
+      <div class="stat wide"><div class="name">하루에 필요한 금액</div><div class="value" id="dailyNeeded">0원 / 일</div></div>
+    </div>
+    <p class="note" id="status"></p>
+  </section>
+  <div class="footer-row">
+    <span class="note">입력 내용은 이 기기에 자동 저장됩니다. 데이터 백업 파일을 따로 보관하세요.</span>
+    <button class="secondary" id="exportData">데이터 백업</button>
+    <label style="display:inline-block;margin:0"><input id="importFile" type="file" accept="application/json" style="display:none"><button class="secondary" type="button" id="importData">백업 불러오기</button></label>
+    <button class="secondary" id="reset">전체 초기화</button>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const money = n => Math.round(n).toLocaleString('ko-KR') + '원';
+const todayISO = () => {
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0,10);
+};
+let state = { expenses:[{name:'', amount:''}], balance:0, targetDate:todayISO(), incomes:[] };
+let baseBalance = 0;
+
+function load() {
+  try {
+    const saved = localStorage.getItem('simpleExpenseCalc');
+    if(saved) state = {...state, ...JSON.parse(saved)};
+  } catch(e) {}
+  baseBalance = Number(state.balance || 0);
+  $('balance').value = baseBalance;
+  $('targetDate').value = state.targetDate || todayISO();
+  renderExpenses(); renderIncomes(); update();
+}
+function save() {
+  state.balance = baseBalance;
+  state.targetDate = $('targetDate').value;
+  localStorage.setItem('simpleExpenseCalc', JSON.stringify(state));
+}
+function totalTarget() {
+  return state.expenses.reduce((sum, item) => sum + Math.max(0, Number(item.amount)||0), 0);
+}
+function currentBalance() {
+  return baseBalance + state.incomes.reduce((sum, item) => sum + Number(item.amount||0), 0);
+}
+function renderExpenses() {
+  const host = $('expenses'); host.innerHTML = '';
+  state.expenses.forEach((item, i) => {
+    const row = document.createElement('div'); row.className='expense-row';
+    const name = document.createElement('input'); name.placeholder='지출 항목'; name.value=item.name;
+    name.setAttribute('aria-label','지출 항목');
+    name.addEventListener('input',()=>{state.expenses[i].name=name.value;save();});
+    const amount = document.createElement('input'); amount.type='number'; amount.min='0'; amount.step='1'; amount.placeholder='금액 (원)'; amount.value=item.amount;
+    amount.setAttribute('aria-label','지출 금액');
+    amount.addEventListener('input',()=>{state.expenses[i].amount=amount.value;save();update();});
+    const del = document.createElement('button'); del.className='remove'; del.textContent='×'; del.title='항목 삭제';
+    del.addEventListener('click',()=>{state.expenses.splice(i,1);if(!state.expenses.length)state.expenses.push({name:'',amount:''});renderExpenses();save();update();});
+    row.append(name,amount,del); host.append(row);
+  });
+}
+function renderIncomes() {
+  const host=$('incomeList'); host.innerHTML='';
+  state.incomes.slice().reverse().forEach((item, reverseIndex)=>{
+    const index=state.incomes.length-1-reverseIndex;
+    const row=document.createElement('div'); row.className='income-item';
+    const left=document.createElement('span'); left.textContent=(item.memo||'수입')+' · '+item.date;
+    const right=document.createElement('span'); right.textContent='+'+money(item.amount);
+    const del=document.createElement('button'); del.className='remove'; del.textContent='삭제'; del.style.marginLeft='8px';
+    del.addEventListener('click',()=>{state.incomes.splice(index,1);renderIncomes();save();update();});
+    const group=document.createElement('div'); group.append(right,del); row.append(left,group); host.append(row);
+  });
+}
+function update() {
+  const goal=totalTarget(), balance=currentBalance(), remaining=Math.max(0,goal-balance);
+  $('targetTotal').textContent=money(goal);
+  $('currentTotal').textContent=money(balance);
+  $('remaining').textContent=money(remaining);
+  const target=$('targetDate').value;
+  if(target) {
+    const today=new Date(todayISO()+'T00:00:00');
+    const end=new Date(target+'T00:00:00');
+    const days=Math.ceil((end-today)/86400000);
+    $('daysLeft').textContent=days+'일';
+    $('dailyNeeded').textContent=money(days>0?remaining/days:remaining)+' / 일';
+    $('status').textContent=days<0?'목표 날짜가 지났습니다. 날짜를 변경하면 계산이 갱신됩니다.':days===0?'목표 날짜가 오늘입니다.':remaining===0?'목표 금액을 달성했습니다.':'남은 목표 금액을 목표 날짜까지 모으는 기준입니다.';
+  } else {
+    $('daysLeft').textContent='-일'; $('dailyNeeded').textContent='목표 날짜를 선택하세요'; $('status').textContent='';
+  }
+}
+$('addExpense').addEventListener('click',()=>{state.expenses.push({name:'',amount:''});renderExpenses();save();});
+$('balance').addEventListener('input',()=>{baseBalance=Math.max(0,Number($('balance').value)||0);save();update();});
+$('targetDate').addEventListener('change',()=>{save();update();});
+$('addIncome').addEventListener('click',()=>{
+  const amount=Math.max(0,Number($('incomeAmount').value)||0);
+  if(!amount){$('incomeAmount').focus();return;}
+  state.incomes.push({memo:$('incomeMemo').value.trim(),amount,date:todayISO()});
+  $('incomeMemo').value='';$('incomeAmount').value='';
+  renderIncomes();save();update();
+});
+$('reset').addEventListener('click',()=>{
+  if(confirm('저장된 모든 내용을 초기화할까요?')) {
+    state={expenses:[{name:'',amount:''}],balance:0,targetDate:todayISO(),incomes:[]};
+    baseBalance=0;localStorage.removeItem('simpleExpenseCalc');load();
+  }
+});
+load();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+}
+$('exportData').addEventListener('click',()=>{
+  const backup={format:'expense-calc-backup',version:1,exportedAt:new Date().toISOString(),data:state};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='경비계산_백업_'+todayISO()+'.json';a.click();URL.revokeObjectURL(url);
+});
+$('importData').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const backup=JSON.parse(await file.text());
+    const incoming=backup.data||backup;
+    if(!Array.isArray(incoming.expenses)||!Array.isArray(incoming.incomes))throw new Error('bad format');
+    if(confirm('백업 파일의 데이터로 현재 데이터를 교체할까요?')){
+      state={expenses:incoming.expenses,balance:Number(incoming.balance)||0,targetDate:incoming.targetDate||todayISO(),incomes:incoming.incomes};
+      baseBalance=state.balance;save();load();alert('백업 데이터를 불러왔습니다.');
+    }
+  }catch(err){alert('올바른 경비 계산 백업 파일이 아닙니다.');}
+  e.target.value='';
+});
+</script>
+</body>
+</html>
