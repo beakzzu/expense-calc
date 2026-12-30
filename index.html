@@ -24,7 +24,6 @@ input[type="date"]{-webkit-appearance:none;appearance:none;display:block;width:1
 .note{font-size:11px;color:var(--muted);line-height:1.55;margin:12px 1px 0}.status{background:var(--pale);border-radius:12px;padding:11px 13px;font-size:12px;color:var(--mint-dark);font-weight:650;line-height:1.5;margin-top:13px}.footer-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 4px}.footer-row .note{margin:0;max-width:400px}
 @media(max-width:480px){main{padding:calc(env(safe-area-inset-top, 0px) + 18px) 12px 25px}section{padding:17px;border-radius:19px}.expense-row{grid-template-columns:1fr 105px 34px;gap:6px}.income-form{grid-template-columns:1fr 110px}.income-form button{grid-column:1/-1}.stat .value{font-size:18px}.stat.primary-stat .value{font-size:26px}}
 .page{display:none}.page.on{display:block}main{padding-bottom:100px!important}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#eaf8f3;z-index:5}
 nav{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-width:500px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:30px;box-shadow:var(--shadow);z-index:6}
 nav button{background:none;color:var(--muted);border-radius:24px}nav button.on{background:var(--pale);color:var(--mint-dark)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px}.cal b{font-size:11px;color:var(--muted)}
@@ -35,12 +34,14 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;b
 .entry{display:grid;gap:8px;margin-top:8px}
 .bar{height:8px;background:var(--pale);border-radius:8px;margin:7px 0 16px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}.row{display:flex;justify-content:space-between;gap:10px;font-size:13px}
 nav button{padding:11px 2px;font-size:13px;white-space:nowrap}.tools{display:grid;gap:8px}.tools button{width:100%}.tools .note{margin:0 0 4px}
+html{height:100%;overflow:hidden}body{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0;background:var(--bg)}
+header{flex:none;width:100%;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 12px}header h1{max-width:688px;margin:0 auto}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:4px!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important}
 </style>
 </head>
 <body>
+<header><h1 id="pageTitle">경비</h1></header>
 <main>
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><span style="width:46px;height:46px;border-radius:15px;background:#32b99a;display:grid;place-items:center;color:white;font-size:24px;font-weight:800">₩</span><h1>경비 계산</h1></div>
-  <p class="subtitle">목표 금액과 보유 금액, 수입을 관리하세요.</p>
 
 <div id="p1" class="page on">
   <section>
@@ -140,10 +141,10 @@ nav button{padding:11px 2px;font-size:13px;white-space:nowrap}.tools{display:gri
     <button class="secondary" id="reset">전체 초기화</button>
   </div>
   </section>
-  <p class="note" style="text-align:center">v11</p>
+  <p class="note" style="text-align:center">v12</p>
 </div>
 </main>
-<nav><button class="on" data-p="p1">경비 계산</button><button data-p="p2">가계부</button><button data-p="p3">통계</button><button data-p="p4">설정</button></nav>
+<nav><button class="on" data-p="p1">경비</button><button data-p="p2">가계부</button><button data-p="p3">통계</button><button data-p="p4">설정</button></nav>
 <script>
 const $ = id => document.getElementById(id);
 const money = n => Math.round(n).toLocaleString('ko-KR') + '원';
@@ -322,7 +323,7 @@ $('addTrip').onclick=()=>{
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   ['p1','p2','p3','p4'].forEach(p=>$(p).classList.toggle('on',p===b.dataset.p));
-  renderTrip();scrollTo(0,0);
+  renderTrip();$('pageTitle').textContent=b.textContent;document.querySelector('main').scrollTop=0;
 });
 load();
 </script>
