@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expense-calc-exact-icon6-v4-fullbleed-v7';
+const CACHE_NAME = 'expense-calc-exact-icon6-v4-fullbleed-v8';
 const FILES = [
   './', './index.html', './manifest.json?v=4',
   './app-icon-192.png', './app-icon-512.png', './apple-touch-icon.png',
