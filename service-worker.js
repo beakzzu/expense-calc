@@ -1,5 +1,5 @@
-const CACHE_NAME = 'expense-calc-mint-v2';
-const FILES = ['./', './index.html', './manifest.json', './app-icon-192.png', './app-icon-512.png'];
+const CACHE_NAME = 'expense-calc-mint-icon-v3';
+const FILES = ['./', './index.html', './manifest.json?v=3', './app-icon-refresh-180.png', './app-icon-refresh-192.png', './app-icon-refresh-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)).then(()=>self.skipWaiting()));
 });
