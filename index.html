@@ -7,50 +7,21 @@
 <link rel="manifest" href="manifest.json">
 <title>경비 계산</title>
 <style>
-  :root { --bg:#f5f6f8; --panel:#fff; --text:#20242b; --muted:#737b87; --line:#e3e6eb; --accent:#252a32; --soft:#eef0f3; --danger:#b42318; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif; }
-  main { width:min(760px,100%); margin:0 auto; padding:28px 18px 48px; }
-  h1 { font-size:27px; margin:0 0 6px; letter-spacing:-.04em; }
-  .subtitle { color:var(--muted); margin:0 0 24px; font-size:14px; }
-  section { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:15px; }
-  h2 { font-size:17px; margin:0 0 16px; }
-  label { display:block; color:var(--muted); font-size:13px; margin-bottom:7px; }
-  input { width:100%; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--text); font:inherit; }
-  input:focus { outline:2px solid #c7cbd2; border-color:#a8adb6; }
-  .field { margin-bottom:14px; }
-  .field:last-child { margin-bottom:0; }
-  .row { display:flex; gap:10px; align-items:center; }
-  .expense-row { display:grid; grid-template-columns:1fr 150px 40px; gap:9px; margin-bottom:9px; }
-  button { border:0; border-radius:9px; padding:11px 14px; font:inherit; cursor:pointer; }
-  .primary { background:var(--accent); color:white; }
-  .secondary { background:var(--soft); color:var(--text); }
-  .remove { background:#f8e9e8; color:var(--danger); padding:8px; }
-  .add { margin-top:4px; }
-  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { background:#f7f8fa; border-radius:12px; padding:15px; }
-  .stat .name { color:var(--muted); font-size:13px; margin-bottom:8px; }
-  .stat .value { font-size:22px; font-weight:700; letter-spacing:-.04em; overflow-wrap:anywhere; }
-  .stat.wide { grid-column:1/-1; }
-  .income-form { display:grid; grid-template-columns:1fr 150px auto; gap:9px; align-items:end; }
-  .income-list { margin-top:14px; border-top:1px solid var(--line); }
-  .income-item { display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:14px; }
-  .income-item span:first-child { color:var(--muted); }
-  .note { color:var(--muted); font-size:12px; margin-top:10px; }
-  .footer-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-  @media(max-width:520px) {
-    main { padding:20px 12px 35px; }
-    section { padding:16px; }
-    .expense-row { grid-template-columns:1fr 105px 36px; gap:6px; }
-    .income-form { grid-template-columns:1fr 115px; }
-    .income-form button { grid-column:1/-1; }
-    .stat .value { font-size:19px; }
-  }
+:root{--bg:#f3faf7;--panel:#fff;--text:#20352f;--muted:#7b918a;--line:#e3eee9;--mint:#32b99a;--mint-dark:#159578;--pale:#e7f8f2;--red:#d95f58;--shadow:0 8px 28px rgba(36,103,81,.07)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#eaf8f3 0,#f5fbf8 260px,var(--bg) 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+main{width:min(720px,100%);margin:0 auto;padding:24px 16px 30px}h1{font-size:26px;letter-spacing:-.05em;margin:0 0 7px;font-weight:800}.subtitle{font-size:13px;color:var(--muted);margin:0 0 23px}
+section{background:var(--panel);border:1px solid #e5f0eb;border-radius:22px;padding:20px;margin:0 0 15px;box-shadow:var(--shadow)}h2{font-size:16px;letter-spacing:-.03em;margin:0 0 16px;font-weight:750}
+label{display:block;color:var(--muted);font-size:12px;font-weight:600;margin:0 0 7px}input{width:100%;min-width:0;border:1px solid var(--line);background:#fbfdfc;border-radius:12px;padding:12px 13px;color:var(--text);font:inherit;font-size:15px;outline:none}input:focus{border-color:#7bd3ba;box-shadow:0 0 0 3px #31b99a18}
+.expense-row{display:grid;grid-template-columns:1fr 132px 36px;gap:8px;margin-bottom:9px}.expense-row input{padding:10px 11px;font-size:14px}button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:12px;padding:12px 15px;cursor:pointer}.primary{background:var(--mint);color:#fff;box-shadow:0 5px 12px #31b99a26}.primary:hover{background:var(--mint-dark)}.secondary{background:var(--pale);color:var(--mint-dark)}.remove{background:#fff1ef;color:var(--red);padding:8px;font-size:17px}.add{width:100%;margin-top:3px}
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}.income-form{display:grid;grid-template-columns:1fr 135px auto;gap:8px;align-items:end}.income-list{margin-top:14px}.income-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:12px 0;font-size:13px}.income-item span:first-child{color:var(--muted)}.income-item button{margin-left:8px;padding:6px 9px;font-size:11px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{border-radius:16px;padding:15px;background:#f5faf8;border:1px solid #edf5f1;min-width:0}.stat .name{font-size:12px;color:var(--muted);font-weight:650;margin-bottom:9px}.stat .value{font-size:21px;font-weight:800;letter-spacing:-.045em;overflow-wrap:anywhere}.stat.primary-stat{background:var(--mint);color:#fff;border-color:var(--mint);grid-column:1/-1;padding:19px}.stat.primary-stat .name{color:#e3fff5}.stat.primary-stat .value{font-size:29px}.stat.wide{grid-column:1/-1}
+.note{font-size:11px;color:var(--muted);line-height:1.55;margin:12px 1px 0}.status{background:var(--pale);border-radius:12px;padding:11px 13px;font-size:12px;color:var(--mint-dark);font-weight:650;line-height:1.5;margin-top:13px}.footer-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 4px}.footer-row .note{margin:0;max-width:400px}
+@media(max-width:480px){main{padding:18px 12px 25px}section{padding:17px;border-radius:19px}.expense-row{grid-template-columns:1fr 105px 34px;gap:6px}.income-form{grid-template-columns:1fr 110px}.income-form button{grid-column:1/-1}.stat .value{font-size:18px}.stat.primary-stat .value{font-size:26px}}
 </style>
 </head>
 <body>
 <main>
-  <h1>경비 계산</h1>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><span style="width:46px;height:46px;border-radius:15px;background:#32b99a;display:grid;place-items:center;color:white;font-size:24px;font-weight:800">₩</span><h1>경비 계산</h1></div>
   <p class="subtitle">목표 금액과 보유 금액, 수입을 관리하세요.</p>
 
   <section>
